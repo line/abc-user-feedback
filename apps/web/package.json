@@ -93,7 +93,7 @@
     "jiti": "2.7.0",
     "next-router-mock": "^1.0.5",
     "openapi-typescript": "^7.13.0",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "prettier": "catalog:",
     "tailwindcss": "^3.4.19",
     "ts-toolbelt": "^9.6.0",
