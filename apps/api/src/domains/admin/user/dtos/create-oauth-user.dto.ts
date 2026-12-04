@@ -15,4 +15,5 @@
  */
 export class CreateOAuthUserDto {
   email: string;
+  roleId?: number;
 }

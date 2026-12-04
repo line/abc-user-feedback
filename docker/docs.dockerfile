@@ -1,5 +1,5 @@
 
-FROM node:24.14.1-alpine AS base
+FROM node:26.13.1-alpine AS base
 
 # ---- Builder Stage ----
 FROM base AS builder

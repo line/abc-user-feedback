@@ -19,9 +19,14 @@ import { Test } from '@nestjs/testing';
 
 import { QueryV2ConditionsEnum, SortMethodEnum } from '@/common/enums';
 import { getMockProvider, TestConfig } from '@/test-utils/util-functions';
+import { RoleNotFoundException } from '../project/role/exceptions';
+import { RoleService } from '../project/role/role.service';
+import { TenantService } from '../tenant/tenant.service';
+import { CreateUserService } from './create-user.service';
 import { UserDto } from './dtos';
 import {
   ChangePasswordRequestDto,
+  CreateOAuthUserRequestDto,
   DeleteUsersRequestDto,
   GetAllUsersRequestDto,
   ResetPasswordRequestDto,
@@ -47,6 +52,12 @@ const MockUserPasswordService = {
   resetPassword: jest.fn(),
   changePassword: jest.fn(),
 };
+const MockCreateUserService = {
+  createOAuthUser: jest.fn(),
+};
+const MockRoleService = {
+  findByProjectNameAndRoleName: jest.fn(),
+};
 
 describe('user controller', () => {
   let userController: UserController;
@@ -60,6 +71,9 @@ describe('user controller', () => {
       providers: [
         getMockProvider(UserService, MockUserService),
         getMockProvider(UserPasswordService, MockUserPasswordService),
+        getMockProvider(CreateUserService, MockCreateUserService),
+        getMockProvider(TenantService, {}),
+        getMockProvider(RoleService, MockRoleService),
       ],
       controllers: [UserController],
     }).compile();
@@ -158,6 +172,69 @@ describe('user controller', () => {
     ).rejects.toThrow(BadRequestException);
     expect(MockUserService.sendInvitationCode).not.toHaveBeenCalled();
   });
+
+  describe('createOAuthUser', () => {
+    it('creates a user with the role found by project and role name', async () => {
+      const dto = new CreateOAuthUserRequestDto();
+      dto.email = faker.internet.email();
+      dto.projectName = faker.company.name();
+      dto.roleName = faker.person.jobTitle();
+      const roleId = faker.number.int();
+      const createdUser = { id: faker.number.int(), email: dto.email };
+      MockRoleService.findByProjectNameAndRoleName.mockResolvedValue({
+        id: roleId,
+      });
+      MockCreateUserService.createOAuthUser.mockResolvedValue(createdUser);
+
+      const result = await userController.createOAuthUser(dto);
+
+      expect(MockRoleService.findByProjectNameAndRoleName).toHaveBeenCalledWith(
+        dto.projectName,
+        dto.roleName,
+      );
+      expect(MockCreateUserService.createOAuthUser).toHaveBeenCalledWith({
+        email: dto.email,
+        roleId,
+      });
+      expect(result.id).toBe(createdUser.id);
+      expect(result.email).toBe(dto.email);
+    });
+
+    it('creates a user without a role when project or role name is missing', async () => {
+      const dto = new CreateOAuthUserRequestDto();
+      dto.email = faker.internet.email();
+      dto.roleName = 'SUPER';
+      MockCreateUserService.createOAuthUser.mockResolvedValue({
+        id: faker.number.int(),
+        email: dto.email,
+      });
+
+      await userController.createOAuthUser(dto);
+
+      expect(
+        MockRoleService.findByProjectNameAndRoleName,
+      ).not.toHaveBeenCalled();
+      expect(MockCreateUserService.createOAuthUser).toHaveBeenCalledWith({
+        email: dto.email,
+        roleId: undefined,
+      });
+    });
+
+    it('does not create a user when the role does not exist', async () => {
+      const dto = new CreateOAuthUserRequestDto();
+      dto.email = faker.internet.email();
+      dto.projectName = faker.company.name();
+      dto.roleName = faker.person.jobTitle();
+      MockRoleService.findByProjectNameAndRoleName.mockRejectedValue(
+        new RoleNotFoundException(),
+      );
+
+      await expect(userController.createOAuthUser(dto)).rejects.toThrow(
+        RoleNotFoundException,
+      );
+      expect(MockCreateUserService.createOAuthUser).not.toHaveBeenCalled();
+    });
+  });
   it('requestResetPassword', async () => {
     const email = faker.internet.email();
     await userController.requestResetPassword(email);
@@ -228,12 +305,27 @@ describe('user controller', () => {
       { id: 2, name: 'User', project: { id: 2, name: 'Project 2' } },
     ];
 
+    const userDto = new UserDto();
+    userDto.id = userId;
+    userDto.type = UserTypeEnum.GENERAL;
+
     jest.spyOn(MockUserService, 'findRolesById').mockResolvedValue(mockRoles);
-    const result = await userController.getRoles(userId);
+    const result = await userController.getRoles(userId, userDto);
 
     expect(MockUserService.findRolesById).toHaveBeenCalledTimes(1);
     expect(MockUserService.findRolesById).toHaveBeenCalledWith(userId);
     expect(result).toEqual({ roles: mockRoles });
+  });
+
+  it('getRoles rejects a GENERAL user reading another user', async () => {
+    const userDto = new UserDto();
+    userDto.id = faker.number.int();
+    userDto.type = UserTypeEnum.GENERAL;
+
+    await expect(
+      userController.getRoles(userDto.id + 1, userDto),
+    ).rejects.toThrow(UnauthorizedException);
+    expect(MockUserService.findRolesById).not.toHaveBeenCalled();
   });
 
   describe('deleteUser', () => {

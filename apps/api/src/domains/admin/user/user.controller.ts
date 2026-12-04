@@ -31,16 +31,21 @@ import {
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
 
 import { PaginationRequestDto } from '@/common/dtos';
 import { JwtAuthGuard } from '../auth/guards';
+import { UseOAuthGuard } from '../auth/guards/use-oauth.guard';
+import { RoleService } from '../project/role/role.service';
+import { CreateUserService } from './create-user.service';
 import { CurrentUser } from './decorators';
 import { UserDto } from './dtos';
 import {
   ChangePasswordRequestDto,
+  CreateOAuthUserRequestDto,
   DeleteUsersRequestDto,
   GetAllUsersRequestDto,
   ResetPasswordMailingRequestDto,
@@ -62,6 +67,8 @@ export class UserController {
   constructor(
     private readonly userService: UserService,
     private readonly userPasswordService: UserPasswordService,
+    private readonly createUserService: CreateUserService,
+    private readonly roleService: RoleService,
   ) {}
 
   @ApiOkResponse({ type: GetAllUserResponseDto })
@@ -110,7 +117,12 @@ export class UserController {
   @ApiOkResponse({ type: GetRolesByIdResponseDto })
   @Get(':userId/roles')
   @UseGuards(JwtAuthGuard)
-  async getRoles(@Param('userId', ParseIntPipe) userId: number) {
+  async getRoles(
+    @Param('userId', ParseIntPipe) userId: number,
+    @CurrentUser() user: UserDto,
+  ) {
+    if (user.type !== UserTypeEnum.SUPER && user.id !== userId)
+      throw new UnauthorizedException();
     const roles = await this.userService.findRolesById(userId);
     return { roles };
   }
@@ -154,6 +166,27 @@ export class UserController {
       throw new BadRequestException('SUPER user must not have role');
     }
     await this.userService.sendInvitationCode({ ...body, invitedBy: user });
+  }
+
+  @ApiCreatedResponse({ type: UserDto })
+  @Post('oauth')
+  @UseGuards(UseOAuthGuard)
+  @SuperUser()
+  async createOAuthUser(@Body() body: CreateOAuthUserRequestDto) {
+    const { email, projectName, roleName } = body;
+    const role =
+      projectName && roleName ?
+        await this.roleService.findByProjectNameAndRoleName(
+          projectName,
+          roleName,
+        )
+      : undefined;
+    return UserDto.transform(
+      await this.createUserService.createOAuthUser({
+        email,
+        roleId: role?.id,
+      }),
+    );
   }
 
   @ApiBody({ type: ResetPasswordMailingRequestDto })

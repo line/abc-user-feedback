@@ -20,6 +20,7 @@ import { CodeModule } from '@/shared/code/code.module';
 import { MailingModule } from '@/shared/mailing/mailing.module';
 
 import { MemberModule } from '../project/member/member.module';
+import { RoleModule } from '../project/role/role.module';
 import { TenantModule } from '../tenant/tenant.module';
 import { CreateUserService } from './create-user.service';
 import { UserEntity } from './entities/user.entity';
@@ -33,6 +34,7 @@ import { UserService } from './user.service';
     forwardRef(() => MailingModule),
     forwardRef(() => CodeModule),
     forwardRef(() => MemberModule),
+    RoleModule,
     TypeOrmModule.forFeature([UserEntity]),
   ],
   providers: [UserService, CreateUserService, UserPasswordService],
