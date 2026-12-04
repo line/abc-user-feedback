@@ -20,3 +20,4 @@ export { ChangePasswordRequestDto } from './change-password-request.dto';
 export { ResetPasswordMailingRequestDto } from './reset-password-mailing-request.dto';
 export { GetAllUsersRequestDto } from './get-all-users-request.dto';
 export { UpdateUserRequestDto } from './update-user-request.dto';
+export { CreateOAuthUserRequestDto } from './create-oauth-user-request.dto';

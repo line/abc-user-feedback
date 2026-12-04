@@ -66,12 +66,28 @@ describe('CreateUserService', () => {
         email: faker.internet.email(),
       };
       jest.spyOn(userRepo, 'findOneBy').mockResolvedValue(null);
+      jest.spyOn(memberRepo, 'save');
 
       const user = await createUserService.createOAuthUser(dto);
 
       expect(user.id).toBeDefined();
       expect(user.email).toBe(dto.email);
       expect(user.signUpMethod).toBe('OAUTH');
+      expect(memberRepo.save).not.toHaveBeenCalled();
+    });
+    it('creating a user with OAuth and a role adds the user as a member', async () => {
+      const dto: CreateOAuthUserDto = {
+        email: faker.internet.email(),
+        roleId: faker.number.int(),
+      };
+      jest.spyOn(userRepo, 'findOneBy').mockResolvedValueOnce(null);
+      jest.spyOn(memberRepo, 'findOne').mockResolvedValue(null);
+      jest.spyOn(memberRepo, 'save');
+
+      const user = await createUserService.createOAuthUser(dto);
+
+      expect(user.signUpMethod).toBe('OAUTH');
+      expect(memberRepo.save).toHaveBeenCalledTimes(1);
     });
     it('creating a user with OAuth fails when user already exists', async () => {
       const dto: CreateOAuthUserDto = {
