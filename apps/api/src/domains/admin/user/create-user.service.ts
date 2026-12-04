@@ -41,9 +41,10 @@ export class CreateUserService {
     private readonly memberService: MemberService,
   ) {}
 
-  async createOAuthUser({ email }: CreateOAuthUserDto) {
+  async createOAuthUser({ email, roleId }: CreateOAuthUserDto) {
     return await this.createUser({
       email,
+      roleId,
       method: 'oauth',
       hashPassword: '',
       signUpMethod: SignUpMethodEnum.OAUTH,
@@ -92,7 +93,7 @@ export class CreateUserService {
 
     const newUser = await this.userRepo.save(dto);
 
-    if (method === 'invitation' && dto.roleId) {
+    if ((method === 'invitation' || method === 'oauth') && dto.roleId) {
       await this.memberService.create({
         roleId: dto.roleId,
         userId: newUser.id,
