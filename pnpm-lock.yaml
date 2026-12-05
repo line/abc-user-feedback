@@ -501,7 +501,7 @@ importers:
         specifier: ^26.7.2
         version: 26.7.2(typescript@5.9.3)
       immer:
-        specifier: ^11.2.13
+        specifier: ^11.2.14
         version: 11.2.14
       jwt-decode:
         specifier: ^4.0.0
