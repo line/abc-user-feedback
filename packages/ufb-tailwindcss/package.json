@@ -21,7 +21,7 @@
     "@ufb/tsconfig": "workspace:^",
     "autoprefixer": "^10.7.1",
     "eslint": "catalog:",
-    "glob": "^14.0.7",
+    "glob": "^14.0.8",
     "postcss": "^8.5.34",
     "postcss-import": "^17.0.1",
     "postcss-js": "^5.1.1",
