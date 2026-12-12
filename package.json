@@ -1,10 +1,10 @@
 {
   "name": "abc-user-feedback",
   "private": true,
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=26.14.0",
-    "pnpm": "^10.34.9"
+    "pnpm": "^12.28.0"
   },
   "scripts": {
     "build": "turbo run build",
