@@ -824,7 +824,7 @@ importers:
         specifier: 'catalog:'
         version: 10.16.0(jiti@2.7.0)
       glob:
-        specifier: ^14.0.8
+        specifier: ^14.0.9
         version: 14.0.9
       postcss:
         specifier: ^8.5.34
@@ -17175,7 +17175,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.5
+      minimatch: 11.0.12
     transitivePeerDependencies:
       - supports-color
 
@@ -20605,7 +20605,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3(supports-color@10.2.2)
-      minimatch: 11.0.5
+      minimatch: 11.0.12
       semver: 7.8.5
       tinyglobby: 0.2.15
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -23616,7 +23616,7 @@ snapshots:
 
   glob@14.0.7:
     dependencies:
-      minimatch: 11.0.5
+      minimatch: 11.0.12
       minipass: 7.1.3
       path-scurry: 3.0.0
 
