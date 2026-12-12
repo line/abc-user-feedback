@@ -30,7 +30,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1187.0",
     "@fastify/multipart": "^10.1.9",
     "@fastify/static": "^11.0.0",
-    "@nestjs-modules/mailer": "^2.3.10",
+    "@nestjs-modules/mailer": "^4.0.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.2.12",
     "@nestjs/config": "^4.0.4",
