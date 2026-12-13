@@ -577,8 +577,8 @@ importers:
         specifier: ^8.1.5
         version: 8.1.5
       '@rollup/plugin-commonjs':
-        specifier: ^29.1.0
-        version: 29.1.0(rollup@4.69.0)
+        specifier: ^29.1.1
+        version: 29.1.1(rollup@4.69.0)
       '@svgr/webpack':
         specifier: ^8.1.0
         version: 8.1.0(typescript@5.9.3)
@@ -5261,8 +5261,8 @@ packages:
     peerDependencies:
       react: '>=18.2.0'
 
-  '@rollup/plugin-commonjs@29.1.0':
-    resolution: {integrity: sha512-JgYUVs1MX2AtgeaksP4y0wWhc6mVjbGLWElxwycF2uspybSU2Souhsk8FprnhiAdLONVDq6qn9g9vJu6T9g+dw==}
+  '@rollup/plugin-commonjs@29.1.1':
+    resolution: {integrity: sha512-zOyn4U4D2oSZWZPb270yO1JIReLaPm7xeNMpYYnZc+agLWr9ENDz+zfnj3z9BeG2P/eKE2ydUTsEuGpzw3k77Q==}
     engines: {node: '>=16.0.0 || 14 >= 14.17'}
     peerDependencies:
       rollup: ^2.68.0||^3.0.0||^4.0.0||^5.0.0
@@ -19542,7 +19542,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@rollup/plugin-commonjs@29.1.0(rollup@4.69.0)':
+  '@rollup/plugin-commonjs@29.1.1(rollup@4.69.0)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.69.0)
       commondir: 1.0.1
