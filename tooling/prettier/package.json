@@ -17,7 +17,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@ufb/tsconfig": "workspace:*",
     "typescript": "catalog:"
   },
