@@ -52,7 +52,7 @@ importers:
         version: 11.0.0
       '@nestjs-modules/mailer':
         specifier: ^2.3.10
-        version: 2.3.10(23e99103a598f0cab2978dffeb26dbe4)
+        version: 2.3.10(71802c9d65c91abcb938237f4ca3b4ce)
       '@nestjs/axios':
         specifier: ^4.0.1
         version: 4.0.1(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(axios@1.21.1)(rxjs@7.8.2)
@@ -168,8 +168,8 @@ importers:
         specifier: ^4.1.0
         version: 4.1.0(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(typeorm@0.3.31(babel-plugin-macros@3.1.0)(mysql2@3.24.6(@types/node@26.6.12))(ts-node@10.9.2(@swc/core@1.13.5(@swc/helpers@0.5.24))(@types/node@26.6.12)(typescript@5.9.3)))
       nodemailer:
-        specifier: ^10.6.6
-        version: 10.6.6
+        specifier: ^10.6.7
+        version: 10.6.7
       passport:
         specifier: ^0.7.0
         version: 0.7.0
@@ -10872,8 +10872,8 @@ packages:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.6:
-    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   nodemailer@9.1.1:
@@ -18233,13 +18233,13 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@nestjs-modules/mailer@2.3.10(23e99103a598f0cab2978dffeb26dbe4)':
+  '@nestjs-modules/mailer@2.3.10(71802c9d65c91abcb938237f4ca3b4ce)':
     dependencies:
       '@css-inline/css-inline': 0.22.0
       '@nestjs/common': 11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core': 11.2.12(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.2.12)(reflect-metadata@0.2.2)(rxjs@7.8.2)
       glob: 13.0.6
-      nodemailer: 10.6.6
+      nodemailer: 10.6.7
       tslib: 2.8.1
     optionalDependencies:
       '@nestjs/event-emitter': 3.1.0(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.12)
@@ -26594,7 +26594,7 @@ snapshots:
 
   node-releases@2.0.65: {}
 
-  nodemailer@10.6.6: {}
+  nodemailer@10.6.7: {}
 
   nodemailer@9.1.1:
     optional: true
