@@ -108,7 +108,7 @@
     "@ufb/prettier-config": "workspace:*",
     "@ufb/tsconfig": "workspace:*",
     "eslint": "catalog:",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jest": "^30.5.2",
     "mockdate": "^3.0.5",
     "prettier": "catalog:",
