@@ -501,8 +501,8 @@ importers:
         specifier: ^26.7.2
         version: 26.7.2(typescript@5.9.3)
       immer:
-        specifier: ^11.2.15
-        version: 11.2.15
+        specifier: ^11.2.16
+        version: 11.2.26
       jwt-decode:
         specifier: ^4.0.0
         version: 4.0.0
@@ -571,7 +571,7 @@ importers:
         version: 4.6.7
       zustand:
         specifier: ^5.1.0
-        version: 5.1.0(@types/react@19.3.4)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
+        version: 5.1.0(@types/react@19.3.4)(immer@11.2.26)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
     devDependencies:
       '@babel/core':
         specifier: ^8.1.9
@@ -9268,8 +9268,8 @@ packages:
   immer@10.2.0:
     resolution: {integrity: sha512-d/+XTN3zfODyjr89gM3mPq1WNX2B8pYsu7eORitdwyA2sBubnTl3laYlBk4sXY5FUa5qTZGBDPJICVbvqzjlbw==}
 
-  immer@11.2.15:
-    resolution: {integrity: sha512-KbRz5Jw/RH4d3OYZrRLqoSLS6E7/8HP2MN31oxO9ZnLaWgEEHIyR7cByB+JbfTCrir4m3CYsP079x5FVYMN7ug==}
+  immer@11.2.26:
+    resolution: {integrity: sha512-NHZ1azJ8XTJY0eShnZuSFlvWY+jwtmpx1J69sXHssT9Fl9teTT1en/Majtd/2Ya6JlQwdlwBgKXECybMjgPdqw==}
 
   import-fresh@3.3.1:
     resolution: {integrity: sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ==}
@@ -24121,7 +24121,7 @@ snapshots:
 
   immer@10.2.0: {}
 
-  immer@11.2.15: {}
+  immer@11.2.26: {}
 
   import-fresh@3.3.1:
     dependencies:
@@ -25955,7 +25955,7 @@ snapshots:
 
   mjml-cli@5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 7.29.20
       chokidar: 4.0.3
       glob: 13.0.7
       lodash: 4.18.1
@@ -25992,7 +25992,7 @@ snapshots:
 
   mjml-core@5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 7.29.20
       cheerio: 1.2.0
       cssnano: 7.1.9(postcss@8.5.35)
       cssnano-preset-lite: 4.0.6(postcss@8.5.35)
@@ -26219,7 +26219,7 @@ snapshots:
 
   mjml-preset-core@5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3):
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 7.29.20
       mjml-accordion: 5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3)
       mjml-body: 5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3)
       mjml-button: 5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3)
@@ -26347,7 +26347,7 @@ snapshots:
 
   mjml-validator@5.4.1:
     dependencies:
-      '@babel/runtime': 7.29.10
+      '@babel/runtime': 7.29.20
     optional: true
 
   mjml-wrapper@5.4.1(relateurl@0.2.7)(svgo@4.1.0)(terser@5.44.1)(typescript@5.9.3):
@@ -28270,7 +28270,7 @@ snapshots:
       decimal.js-light: 2.5.1
       es-toolkit: 1.41.0
       eventemitter3: 5.0.1
-      immer: 11.2.15
+      immer: 11.2.26
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-is: 19.3.1
@@ -30505,10 +30505,10 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zustand@5.1.0(@types/react@19.3.4)(immer@11.2.15)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1)):
+  zustand@5.1.0(@types/react@19.3.4)(immer@11.2.26)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1)):
     optionalDependencies:
       '@types/react': 19.3.4
-      immer: 11.2.15
+      immer: 11.2.26
       react: 19.3.1
       use-sync-external-store: 1.6.0(react@19.3.1)
 
