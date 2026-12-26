@@ -29,7 +29,7 @@
     "@types/prompts": "^2.4.9",
     "child_process": "^1.0.2",
     "commander": "^14.0.3",
-    "js-toml": "^1.2.2",
+    "js-toml": "^1.2.3",
     "toml": "^5.0.1",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
