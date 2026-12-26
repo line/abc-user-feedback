@@ -24,7 +24,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@faker-js/faker": "^10.6.0",
-    "@hookform/resolvers": "^7.0.25",
+    "@hookform/resolvers": "^7.0.26",
     "@number-flow/react": "^0.6.2",
     "@radix-ui/react-slider": "^1.7.1",
     "@t3-oss/env-nextjs": "^0.13.11",
