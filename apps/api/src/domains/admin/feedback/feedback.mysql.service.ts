@@ -108,9 +108,14 @@ export class FeedbackMySQLService {
       .select('feedbacks')
       .where('feedbacks.channel_id = :channelId', { channelId });
 
+    let paramIndex = 0;
     for (const [fieldKey, value] of Object.entries(query)) {
+      const paramName = `value${paramIndex++}`;
+
       if (fieldKey === 'ids') {
-        queryBuilder.andWhere('feedbacks.id IN(:value)', { value });
+        queryBuilder.andWhere(`feedbacks.id IN(:${paramName})`, {
+          [paramName]: value,
+        });
       } else if (fieldKey === 'searchText') {
         const searchableFields = fields.reduce((prev, field) => {
           if (
@@ -195,12 +200,16 @@ export class FeedbackMySQLService {
         );
       } else if (fieldKey === 'createdAt') {
         const { gte, lt } = value as TimeRange;
-        queryBuilder.andWhere('feedbacks.created_at >= :gte', { gte });
-        queryBuilder.andWhere('feedbacks.created_at < :lt', { lt });
+        queryBuilder.andWhere(
+          `feedbacks.created_at >= :gte${paramName} AND feedbacks.created_at < :lt${paramName}`,
+          { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
+        );
       } else if (fieldKey === 'updatedAt') {
         const { gte, lt } = value as TimeRange;
-        queryBuilder.andWhere('feedbacks.updated_at >= :gte', { gte });
-        queryBuilder.andWhere('feedbacks.updated_at < :lt', { lt });
+        queryBuilder.andWhere(
+          `feedbacks.updated_at >= :gte${paramName} AND feedbacks.updated_at < :lt${paramName}`,
+          { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
+        );
       } else {
         const { id, format }: { id: number; format: FieldFormatEnum } =
           fields.find((v) => v.key === fieldKey) ?? {
@@ -217,57 +226,52 @@ export class FeedbackMySQLService {
             new OptionEntity();
 
           queryBuilder.andWhere(
-            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :optionId`,
-            { optionId: option.key },
+            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :${paramName}`,
+            { [paramName]: option.key },
           );
         } else if (format === FieldFormatEnum.multiSelect) {
           const options = await this.optionRepository.find({
             where: { field: { id } },
           });
 
-          const fieldIndex = Object.keys(query).indexOf(fieldKey);
           (value as string[]).forEach((optionKey, index) => {
             const option = options.find((option) => option.key === optionKey);
             if (!option) {
               queryBuilder.andWhere('1 = 0');
               return;
             }
-            const paramName = `multiSelect${fieldIndex}_${index}`;
+            const optionParamName = `${paramName}_${index}`;
             queryBuilder.andWhere(
               `JSON_CONTAINS(
                 JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"'),
-                :${paramName},
+                :${optionParamName},
                 '$')`,
-              { [paramName]: JSON.stringify(option.key) },
+              { [optionParamName]: JSON.stringify(option.key) },
             );
           });
         } else if (format === FieldFormatEnum.aiField) {
           const jsonExtractExpression = `JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(feedbacks.data, '$.${fieldKey}')), '$.message')`;
-          queryBuilder.andWhere(`${jsonExtractExpression} like :value`, {
-            value: `%${value as string}%`,
+          queryBuilder.andWhere(`${jsonExtractExpression} like :${paramName}`, {
+            [paramName]: `%${value as string}%`,
           });
         } else if (
           [FieldFormatEnum.text, FieldFormatEnum.images].includes(format)
         ) {
           queryBuilder.andWhere(
-            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') like :value`,
-            { value: `%${value as string | number}%` },
+            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') like :${paramName}`,
+            { [paramName]: `%${value as string | number}%` },
           );
         } else if (format === FieldFormatEnum.date) {
           const { gte, lt } = value as TimeRange;
           queryBuilder.andWhere(
-            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') >= :gte`,
-            { gte },
-          );
-          queryBuilder.andWhere(
-            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') < :lt`,
-            { lt },
+            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') >= :gte${paramName} AND JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') < :lt${paramName}`,
+            { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
           );
         } else {
           queryBuilder.andWhere(
-            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :value`,
+            `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :${paramName}`,
             {
-              value,
+              [paramName]: value,
             },
           );
         }
@@ -418,12 +422,10 @@ export class FeedbackMySQLService {
             }
           } else if (fieldKey === 'updatedAt') {
             const { gte, lt } = value as TimeRange;
-            qb[method](`feedbacks.updated_at >= :gte${paramName}`, {
-              [paramName]: gte,
-            });
-            qb[method](`feedbacks.updated_at < :lt${paramName}`, {
-              [paramName]: lt,
-            });
+            qb[method](
+              `(feedbacks.updated_at >= :gte${paramName} AND feedbacks.updated_at < :lt${paramName})`,
+              { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
+            );
           } else {
             const { format }: { format: FieldFormatEnum } = fields.find(
               (v) => v.key === fieldKey,
@@ -435,8 +437,8 @@ export class FeedbackMySQLService {
                 new OptionEntity();
 
               qb[method](
-                `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :optionId`,
-                { optionId: option.key },
+                `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') = :${paramName}`,
+                { [paramName]: option.key },
               );
             } else if (format === FieldFormatEnum.multiSelect) {
               const condition = query.condition;
@@ -490,12 +492,8 @@ export class FeedbackMySQLService {
             } else if (format === FieldFormatEnum.date) {
               const { gte, lt } = value as TimeRange;
               qb[method](
-                `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') >= :gte${paramName}`,
-                { [paramName]: gte },
-              );
-              qb[method](
-                `JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') < :lt${paramName}`,
-                { [paramName]: lt },
+                `(JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') >= :gte${paramName} AND JSON_EXTRACT(feedbacks.data, '$."${fieldKey}"') < :lt${paramName})`,
+                { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
               );
             } else {
               qb[method](

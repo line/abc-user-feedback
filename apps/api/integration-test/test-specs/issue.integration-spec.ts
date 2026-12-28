@@ -25,7 +25,7 @@ import type { DataSource } from 'typeorm';
 import { initializeTransactionalContext } from 'typeorm-transactional';
 
 import { AppModule } from '@/app.module';
-import { IssueStatusEnum } from '@/common/enums';
+import { IssueStatusEnum, QueryV2ConditionsEnum } from '@/common/enums';
 import { OpensearchRepository } from '@/common/repositories';
 import { AuthService } from '@/domains/admin/auth/auth.service';
 import { FindIssuesByProjectIdRequestDto } from '@/domains/admin/project/issue/dtos/requests';
@@ -156,6 +156,38 @@ describe('IssueController (integration)', () => {
           expect(body).toBeDefined();
           expect(body).toHaveProperty('items');
           expect(body.items.length).toBe(2);
+        });
+    });
+  });
+
+  describe('/admin/projects/:projectId/issues/search (POST) with OR operator', () => {
+    it('should treat an updatedAt range as one condition', async () => {
+      return request(app.getHttpServer() as Server)
+        .post(`/admin/projects/${project.id}/issues/search`)
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({
+          queries: [
+            {
+              key: 'updatedAt',
+              value: {
+                gte: '2020-01-01T00:00:00.000Z',
+                lt: '2020-02-01T00:00:00.000Z',
+              },
+              condition: QueryV2ConditionsEnum.BETWEEN,
+            },
+            {
+              key: 'name',
+              value: 'TestIssue2',
+              condition: QueryV2ConditionsEnum.IS,
+            },
+          ],
+          operator: 'OR',
+          page: 1,
+          limit: 10,
+        })
+        .expect(201)
+        .then(({ body }: { body: FindIssuesByProjectIdResponseDto }) => {
+          expect(body.items.map(({ name }) => name)).toEqual(['TestIssue2']);
         });
     });
   });

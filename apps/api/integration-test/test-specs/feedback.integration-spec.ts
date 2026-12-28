@@ -26,7 +26,12 @@ import type { DataSource, Repository } from 'typeorm';
 import { initializeTransactionalContext } from 'typeorm-transactional';
 
 import { AppModule } from '@/app.module';
-import { FieldFormatEnum, QueryV2ConditionsEnum } from '@/common/enums';
+import {
+  FieldFormatEnum,
+  FieldPropertyEnum,
+  FieldStatusEnum,
+  QueryV2ConditionsEnum,
+} from '@/common/enums';
 import { OpensearchRepository } from '@/common/repositories';
 import { AuthService } from '@/domains/admin/auth/auth.service';
 import { ChannelEntity } from '@/domains/admin/channel/channel/channel.entity';
@@ -40,7 +45,7 @@ import { ProjectEntity } from '@/domains/admin/project/project/project.entity';
 import { ProjectService } from '@/domains/admin/project/project/project.service';
 import { TenantEntity } from '@/domains/admin/tenant/tenant.entity';
 import { TenantService } from '@/domains/admin/tenant/tenant.service';
-import { getRandomValue } from '@/test-utils/fixtures';
+import { createFieldDto, getRandomValue } from '@/test-utils/fixtures';
 import {
   clearAllEntities,
   clearEntities,
@@ -226,6 +231,165 @@ describe('FeedbackController (integration)', () => {
         .then(({ body }: { body: FindFeedbacksByChannelIdResponseDto }) => {
           expect(body.meta.itemCount).toEqual(1);
         });
+    });
+  });
+
+  describe('searching with range and multiple filters', () => {
+    const FEBRUARY = {
+      gte: '2026-02-01T00:00:00.000Z',
+      lt: '2026-03-01T00:00:00.000Z',
+    };
+    const LONG_AGO = {
+      gte: '2020-01-01T00:00:00.000Z',
+      lt: '2020-02-01T00:00:00.000Z',
+    };
+    const aroundNow = () => ({
+      gte: DateTime.utc().minus({ days: 1 }).toISO(),
+      lt: DateTime.utc().plus({ days: 1 }).toISO(),
+    });
+
+    let searchChannelId: number;
+
+    const toNames = ({ body }: { body: FindFeedbacksByChannelIdResponseDto }) =>
+      body.items.map((item) => (item as Record<string, unknown>).name).sort();
+
+    const searchV1 = async (query: Record<string, unknown>) =>
+      toNames(
+        await request(app.getHttpServer() as Server)
+          .post(
+            `/projects/${project.id}/channels/${searchChannelId}/feedbacks/search`,
+          )
+          .set('x-api-key', `${process.env.MASTER_API_KEY}`)
+          .send({ query, limit: 10, page: 1 })
+          .expect(201),
+      );
+
+    const searchV2 = async (
+      operator: 'AND' | 'OR',
+      queries: { key: string; value: unknown; condition: string }[],
+    ) =>
+      toNames(
+        await request(app.getHttpServer() as Server)
+          .post(
+            `/admin/projects/${project.id}/channels/${searchChannelId}/feedbacks/search`,
+          )
+          .set('Authorization', `Bearer ${accessToken}`)
+          .send({ queries, operator, limit: 10, page: 1 })
+          .expect(201),
+      );
+
+    const { IS, BETWEEN } = QueryV2ConditionsEnum;
+
+    beforeAll(async () => {
+      const toField = (
+        key: string,
+        format: FieldFormatEnum,
+        optionKeys?: string[],
+      ) =>
+        createFieldDto({
+          key,
+          name: key,
+          format,
+          property: FieldPropertyEnum.EDITABLE,
+          status: FieldStatusEnum.ACTIVE,
+          options: optionKeys?.map((option) => ({ key: option, name: option })),
+        });
+
+      const { id } = await channelService.create({
+        projectId: project.id,
+        name: 'search-filters',
+        description: '',
+        feedbackSearchMaxDays: 1000,
+        fields: [
+          toField('name', FieldFormatEnum.keyword),
+          toField('grade', FieldFormatEnum.keyword),
+          toField('orderedAt', FieldFormatEnum.date),
+          toField('paidAt', FieldFormatEnum.date),
+          toField('color', FieldFormatEnum.select, ['red', 'blue']),
+          toField('size', FieldFormatEnum.select, ['small', 'large']),
+        ],
+        imageConfig: null,
+      });
+      searchChannelId = id;
+
+      const feedbacks = [
+        ['january', '01', '02', 'red', 'small', 'gold'],
+        ['february', '02', '02', 'red', 'large', 'gold'],
+        ['march', '03', '04', 'blue', 'large', 'silver'],
+      ];
+      for (const [name, ordered, paid, color, size, grade] of feedbacks) {
+        await feedbackService.create({
+          channelId: searchChannelId,
+          data: {
+            name,
+            grade,
+            orderedAt: `2026-${ordered}-10T00:00:00.000Z`,
+            paidAt: `2026-${paid}-20T00:00:00.000Z`,
+            color,
+            size,
+          },
+        });
+      }
+    });
+
+    it('should filter by a date field', async () => {
+      await expect(
+        searchV2('AND', [
+          { key: 'orderedAt', value: FEBRUARY, condition: BETWEEN },
+        ]),
+      ).resolves.toEqual(['february']);
+    });
+
+    it('should filter by updatedAt', async () => {
+      await expect(
+        searchV2('AND', [
+          { key: 'updatedAt', value: aroundNow(), condition: BETWEEN },
+        ]),
+      ).resolves.toEqual(['february', 'january', 'march']);
+      await expect(
+        searchV2('AND', [
+          { key: 'updatedAt', value: LONG_AGO, condition: BETWEEN },
+        ]),
+      ).resolves.toEqual([]);
+    });
+
+    it('should treat a date range as one condition when combined with OR', async () => {
+      await expect(
+        searchV2('OR', [
+          { key: 'orderedAt', value: FEBRUARY, condition: BETWEEN },
+          { key: 'name', value: 'march', condition: IS },
+        ]),
+      ).resolves.toEqual(['february', 'march']);
+      await expect(
+        searchV2('OR', [
+          { key: 'updatedAt', value: LONG_AGO, condition: BETWEEN },
+          { key: 'name', value: 'march', condition: IS },
+        ]),
+      ).resolves.toEqual(['march']);
+    });
+
+    it('should apply every select filter', async () => {
+      await expect(
+        searchV2('AND', [
+          { key: 'color', value: 'red', condition: IS },
+          { key: 'size', value: 'large', condition: IS },
+        ]),
+      ).resolves.toEqual(['february']);
+    });
+
+    it('should apply every filter in the v1 search', async () => {
+      await expect(
+        searchV1({ orderedAt: FEBRUARY, paidAt: FEBRUARY }),
+      ).resolves.toEqual(['february']);
+      await expect(
+        searchV1({ createdAt: LONG_AGO, updatedAt: aroundNow() }),
+      ).resolves.toEqual([]);
+      await expect(searchV1({ color: 'red', size: 'large' })).resolves.toEqual([
+        'february',
+      ]);
+      await expect(
+        searchV1({ name: 'march', grade: 'silver' }),
+      ).resolves.toEqual(['march']);
     });
   });
 
