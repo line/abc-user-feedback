@@ -21,7 +21,7 @@ const config: Config = {
   // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'ko',
-    locales: ['ko', 'en', 'ja'],
+    locales: ['ko', 'en', 'ja', 'vi'],
     localeConfigs: {
       ko: {
         label: '한국어',
@@ -33,6 +33,10 @@ const config: Config = {
       },
       ja: {
         label: '日本語',
+        direction: 'ltr',
+      },
+      vi: {
+        label: 'Tiếng Việt',
         direction: 'ltr',
       },
     },
