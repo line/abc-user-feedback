@@ -153,4 +153,89 @@ describe('FeedbackMySQLService query building', () => {
 
     expect(orderBys).toEqual([['created_at', SortMethodEnum.DESC]]);
   });
+
+  describe('filter parameters', () => {
+    const range = {
+      gte: '2026-02-01T00:00:00.000Z',
+      lt: '2026-03-01T00:00:00.000Z',
+    };
+    const toField = (key: string, format: FieldFormatEnum) =>
+      ({ ...createFieldDto({ format }), key }) as unknown as FieldEntity;
+    const fields = [
+      toField('orderedAt', FieldFormatEnum.date),
+      toField('color', FieldFormatEnum.select),
+      toField('size', FieldFormatEnum.select),
+      toField('name', FieldFormatEnum.keyword),
+      toField('note', FieldFormatEnum.text),
+    ];
+    const query = {
+      updatedAt: range,
+      orderedAt: range,
+      color: 'red',
+      size: 'large',
+      name: 'a',
+      note: 'b',
+    };
+
+    const expectEachParameterBoundOnce = (wheres: Where[]) => {
+      const placeholders = wheres.flatMap(([sql]) =>
+        [...(sql as string).matchAll(/:(?:\.\.\.)?([a-zA-Z]\w*)/g)].map(
+          ([, name]) => name,
+        ),
+      );
+      const bound = wheres.flatMap(([, params]) => Object.keys(params ?? {}));
+      expect([...placeholders].sort()).toEqual([...bound].sort());
+      expect(new Set(bound).size).toBe(bound.length);
+    };
+
+    let recorder: ReturnType<typeof createRecordingQueryBuilder>;
+
+    beforeEach(() => {
+      recorder = createRecordingQueryBuilder();
+      jest
+        .spyOn(feedbackRepo, 'createQueryBuilder')
+        .mockReturnValue(
+          recorder.qb as unknown as SelectQueryBuilder<FeedbackEntity>,
+        );
+      jest
+        .spyOn(optionRepo, 'find')
+        .mockResolvedValue([
+          { key: 'red' },
+          { key: 'large' },
+        ] as OptionEntity[]);
+    });
+
+    it('binds every filter to its own parameters in the v1 search', async () => {
+      await feedbackMySQLService.findByChannelId({
+        channelId: 1,
+        page: 1,
+        limit: 10,
+        fields,
+        query: { createdAt: range, ...query },
+      });
+
+      expectEachParameterBoundOnce(recorder.wheres);
+    });
+
+    it.each(['AND', 'OR'] as const)(
+      'binds every filter to its own parameters in the v2 search (%s)',
+      async (operator) => {
+        await feedbackMySQLService.findByChannelIdV2(
+          dto({
+            operator,
+            fields,
+            queries: Object.entries(query).map(([key, value]) => ({
+              key,
+              value,
+              condition: QueryV2ConditionsEnum.IS,
+            })),
+          }),
+        );
+
+        expectEachParameterBoundOnce(recorder.wheres);
+        // One condition per filter plus the channel, so OR cannot split a range.
+        expect(recorder.wheres).toHaveLength(Object.keys(query).length + 1);
+      },
+    );
+  });
 });

@@ -221,12 +221,10 @@ export class IssueService {
 
           if (key === 'updatedAt') {
             const { gte, lt } = value as TimeRange;
-            qb[method](`issues.updated_at >= :gte${paramName}`, {
-              [`gte${paramName}`]: gte,
-            });
-            qb[method](`issues.updated_at < :lt${paramName}`, {
-              [`lt${paramName}`]: lt,
-            });
+            qb[method](
+              `(issues.updated_at >= :gte${paramName} AND issues.updated_at < :lt${paramName})`,
+              { [`gte${paramName}`]: gte, [`lt${paramName}`]: lt },
+            );
           } else if (
             key === 'status' &&
             condition === QueryV2ConditionsEnum.IS
