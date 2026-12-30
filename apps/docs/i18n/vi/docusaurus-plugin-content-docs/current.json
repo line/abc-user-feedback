@@ -1,0 +1,26 @@
+{
+  "version.label": {
+    "message": "Tiếp theo",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.소개": {
+    "message": "Giới thiệu",
+    "description": "The label for category Introduction in sidebar docs"
+  },
+  "sidebar.docs.category.사용자 가이드": {
+    "message": "Hướng dẫn sử dụng",
+    "description": "The label for category User Guide in sidebar docs"
+  },
+  "sidebar.docs.category.설정": {
+    "message": "Cài đặt hệ thống",
+    "description": "The label for category Settings in sidebar docs"
+  },
+  "sidebar.docs.category.개발자 가이드": {
+    "message": "Hướng dẫn cho nhà phát triển",
+    "description": "The label for category Developer Guide in sidebar docs"
+  },
+  "sidebar.docs.category.설치": {
+    "message": "Cài đặt",
+    "description": "The label for category Installation in sidebar docs"
+  }
+}
