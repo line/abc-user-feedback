@@ -65,7 +65,7 @@
     "joi": "^18.3.2",
     "luxon": "^3.7.2",
     "magic-bytes.js": "^1.14.5",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.27.0",
     "nestjs-cls": "^6.3.1",
     "nestjs-pino": "^4.6.1",
     "nestjs-typeorm-paginate": "^4.1.0",
