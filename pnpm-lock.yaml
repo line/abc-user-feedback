@@ -39,10 +39,10 @@ importers:
   apps/api:
     dependencies:
       '@aws-sdk/client-s3':
-        specifier: ^3.1198.0
+        specifier: ^3.1199.0
         version: 3.1200.0
       '@aws-sdk/s3-request-presigner':
-        specifier: ^3.1198.0
+        specifier: ^3.1199.0
         version: 3.1200.0
       '@fastify/multipart':
         specifier: ^10.1.10
